@@ -1,0 +1,77 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Discord Exporter Bot",
+  "projectDescription": "A Discord bot that exports server messages and generates AI-powered daily digests using Claude.",
+  "theme": "aspen",
+  "primaryColor": "#5865F2",
+  "lightColor": "#7289DA",
+  "darkColor": "#4752C4",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "quickstart",
+          "installation"
+        ]
+      },
+      {
+        "group": "Configuration",
+        "pages": [
+          "configuration/environment-variables",
+          "configuration/docker-setup",
+          "configuration/github-integration"
+        ]
+      },
+      {
+        "group": "Commands",
+        "pages": [
+          "commands/export",
+          "commands/digest",
+          "commands/scheduled-tasks"
+        ]
+      },
+      {
+        "group": "Features",
+        "pages": [
+          "features/message-export",
+          "features/ai-digests",
+          "features/obsidian-integration",
+          "features/timezone-handling"
+        ]
+      },
+      {
+        "group": "API Reference",
+        "pages": [
+          "api/configuration",
+          "api/export-functions",
+          "api/digest-pipeline",
+          "api/utilities"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Export Discord messages from all channels with detailed metadata",
+    "Generate AI-powered daily digests using Claude (Anthropic)",
+    "Automatic scheduled digest generation at configurable times",
+    "Obsidian-compatible markdown output with frontmatter",
+    "GitHub integration for automatic digest commits and pushes",
+    "Timezone-aware timestamps with automatic DST handling",
+    "Concurrent channel export for optimal performance",
+    "Docker containerization with volume support"
+  ],
+  "publicApiSurface": [
+    "!export [hours] - Manually export messages from last X hours",
+    "!digest [hours] - Generate AI digest from last X hours",
+    "Config.from_env() - Load configuration from environment",
+    "perform_export() - Core export functionality",
+    "generate_daily_digest() - Claude API integration",
+    "run_digest_pipeline() - Complete digest workflow",
+    "serialize_message() - Convert Discord messages to JSON",
+    "clean_content() - Replace mentions with readable text",
+    "convert_to_eastern() - Timezone conversion utility",
+    "save_digest() - Save and push digest to GitHub"
+  ]
+}
