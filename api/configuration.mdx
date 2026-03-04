@@ -1,0 +1,184 @@
+---
+title: "Configuration"
+description: "Bot configuration management with environment variables"
+---
+
+The `Config` dataclass manages all bot settings loaded from environment variables.
+
+## Config Class
+
+<Tabs>
+  <Tab title="Definition">
+```python
+@dataclass
+class Config:
+    """Bot configuration loaded from environment variables."""
+    discord_token: str
+    guild_id: int
+    anthropic_api_key: Optional[str] = None
+    dokploy_volume_path: Optional[str] = None
+    github_repo_url: Optional[str] = None
+    github_token: Optional[str] = None
+    eastern_tz: ZoneInfo = field(default_factory=lambda: ZoneInfo("America/New_York"))
+    digest_model: str = "claude-haiku-4-5-20251001"
+    digest_max_tokens: int = 4096
+    default_hours: int = 24
+    min_hours: int = 1
+    max_hours: int = 720
+    exports_dir: str = "exports"
+    digests_dir: str = "Daily Digests"
+    digest_preview_length: int = 1500
+    scheduled_hour: int = 0  # 12am ET
+```
+  </Tab>
+  <Tab title="Usage">
+```python
+from bot import Config
+
+# Load configuration from environment variables
+config = Config.from_env()
+
+# Access configuration values
+print(f"Exporting from guild: {config.guild_id}")
+print(f"Default time range: {config.default_hours} hours")
+print(f"Exports directory: {config.exports_dir}")
+```
+  </Tab>
+</Tabs>
+
+## Configuration Fields
+
+### Required Fields
+
+<ParamField path="discord_token" type="str" required>
+  Discord bot token for authentication. Must be set via `DISCORD_TOKEN` environment variable.
+</ParamField>
+
+<ParamField path="guild_id" type="int" required>
+  Discord server (guild) ID to export messages from. Must be set via `GUILD_ID` environment variable.
+</ParamField>
+
+### Optional Fields
+
+<ParamField path="anthropic_api_key" type="Optional[str]" default="None">
+  API key for Claude/Anthropic API integration. Required for digest generation. Set via `ANTHROPIC_API_KEY` environment variable.
+</ParamField>
+
+<ParamField path="dokploy_volume_path" type="Optional[str]" default="None">
+  Path to Dokploy volume for persistent storage. If set and exists, digests are saved here. Set via `DOKPLOY_VOLUME_PATH` environment variable.
+</ParamField>
+
+<ParamField path="github_repo_url" type="Optional[str]" default="None">
+  GitHub repository URL for pushing digests (e.g., `https://github.com/user/repo.git`). Set via `GITHUB_REPO_URL` environment variable.
+</ParamField>
+
+<ParamField path="github_token" type="Optional[str]" default="None">
+  GitHub personal access token for repository authentication. Set via `GITHUB_TOKEN` environment variable.
+</ParamField>
+
+### Default Configuration
+
+<ParamField path="eastern_tz" type="ZoneInfo" default='ZoneInfo("America/New_York")'>
+  Timezone for timestamps. Automatically handles DST transitions.
+</ParamField>
+
+<ParamField path="digest_model" type="str" default='"claude-haiku-4-5-20251001"'>
+  Claude model to use for digest generation.
+</ParamField>
+
+<ParamField path="digest_max_tokens" type="int" default="4096">
+  Maximum tokens for Claude API response.
+</ParamField>
+
+<ParamField path="default_hours" type="int" default="24">
+  Default time range in hours for exports when not specified.
+</ParamField>
+
+<ParamField path="min_hours" type="int" default="1">
+  Minimum allowed hours for export time range.
+</ParamField>
+
+<ParamField path="max_hours" type="int" default="720">
+  Maximum allowed hours for export time range (30 days).
+</ParamField>
+
+<ParamField path="exports_dir" type="str" default='"exports"'>
+  Local directory for saving JSON exports.
+</ParamField>
+
+<ParamField path="digests_dir" type="str" default='"Daily Digests"'>
+  Directory name for saving digest markdown files.
+</ParamField>
+
+<ParamField path="digest_preview_length" type="int" default="1500">
+  Character limit for digest preview in Discord messages.
+</ParamField>
+
+<ParamField path="scheduled_hour" type="int" default="0">
+  Hour of day (0-23) for scheduled digest generation in Eastern Time. Default is midnight (12am ET).
+</ParamField>
+
+## Class Methods
+
+### from_env()
+
+<Tabs>
+  <Tab title="Signature">
+```python
+@classmethod
+def from_env(cls) -> "Config":
+    """Load configuration from environment variables."""
+```
+  </Tab>
+  <Tab title="Usage">
+```python
+# Load .env file and create config instance
+config = Config.from_env()
+
+# Will raise ValueError if required vars are missing
+try:
+    config = Config.from_env()
+except ValueError as e:
+    print(f"Configuration error: {e}")
+```
+  </Tab>
+</Tabs>
+
+Loads configuration from environment variables using `python-dotenv`.
+
+<ResponseField name="return" type="Config">
+  A fully initialized Config instance with values loaded from environment variables.
+</ResponseField>
+
+**Raises:**
+- `ValueError`: If `DISCORD_TOKEN` or `GUILD_ID` environment variables are not set.
+
+**Environment Variables:**
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DISCORD_TOKEN` | Yes | Discord bot authentication token |
+| `GUILD_ID` | Yes | Discord server ID (numeric) |
+| `ANTHROPIC_API_KEY` | No | Claude API key for digest generation |
+| `DOKPLOY_VOLUME_PATH` | No | Path to persistent volume |
+| `GITHUB_REPO_URL` | No | GitHub repo URL for pushing digests |
+| `GITHUB_TOKEN` | No | GitHub authentication token |
+
+## Example .env File
+
+```bash
+DISCORD_TOKEN=your_discord_bot_token_here
+GUILD_ID=1234567890123456789
+ANTHROPIC_API_KEY=sk-ant-api03-...
+DOKPLOY_VOLUME_PATH=/var/lib/dokploy/volumes/discord-bot
+GITHUB_REPO_URL=https://github.com/username/digests.git
+GITHUB_TOKEN=ghp_...
+```
+
+<Note>
+  The bot automatically loads `.env` file from the current directory when `Config.from_env()` is called.
+</Note>
+
+<Warning>
+  Never commit your `.env` file to version control. Add it to `.gitignore` to protect sensitive tokens.
+</Warning>

@@ -1,0 +1,521 @@
+---
+title: Installation
+description: Detailed installation guide for Discord Exporter Bot
+---
+
+# Installation Guide
+
+This guide covers everything you need to install and configure the Discord Exporter Bot, including Discord bot setup, Python installation, Docker deployment, and environment configuration.
+
+## Setting Up Your Discord Bot
+
+<Steps>
+  <Step title="Create a Discord Application">
+    1. Go to the [Discord Developer Portal](https://discord.com/developers/applications)
+    2. Click **New Application**
+    3. Give your application a name (e.g., "Team Exporter Bot")
+    4. Click **Create**
+  </Step>
+
+  <Step title="Create a Bot User">
+    1. In your application, navigate to the **Bot** tab in the left sidebar
+    2. Click **Add Bot** and confirm
+    3. Under the bot's username, click **Reset Token** to generate a new token
+    4. **Copy this token** - you'll need it for your `.env` file
+    
+    <Warning>
+      Keep your bot token secret! Never share it or commit it to version control. If exposed, reset it immediately in the Developer Portal.
+    </Warning>
+  </Step>
+
+  <Step title="Enable Required Intents">
+    Scroll down to **Privileged Gateway Intents** and enable:
+    
+    - ✅ **Message Content Intent** (required to read message contents)
+    - ✅ **Server Members Intent** (required for member information)
+    
+    Click **Save Changes**.
+  </Step>
+
+  <Step title="Invite the Bot to Your Server">
+    1. Navigate to the **OAuth2** → **URL Generator** tab
+    2. Under **Scopes**, select:
+       - `bot`
+    3. Under **Bot Permissions**, select:
+       - `Read Messages/View Channels`
+       - `Read Message History`
+       - `Send Messages`
+    4. Copy the generated URL at the bottom
+    5. Open the URL in your browser and select your server
+    6. Click **Authorize**
+  </Step>
+
+  <Step title="Get Your Guild ID">
+    1. Open Discord and go to **User Settings** → **Advanced**
+    2. Enable **Developer Mode**
+    3. Right-click your server icon and select **Copy Server ID**
+    4. Save this ID - you'll need it for your `.env` file
+  </Step>
+</Steps>
+
+## Python Installation
+
+### Requirements
+
+- **Python 3.11 or higher** (required for `zoneinfo` support)
+- **pip** (Python package installer)
+
+### Installing Python
+
+<Tabs>
+  <Tab title="macOS">
+    Using Homebrew:
+    ```bash
+    brew install python@3.11
+    ```
+    
+    Verify installation:
+    ```bash
+    python3 --version
+    # Should show Python 3.11.x or higher
+    ```
+  </Tab>
+  
+  <Tab title="Linux">
+    Using apt (Ubuntu/Debian):
+    ```bash
+    sudo apt update
+    sudo apt install python3.11 python3.11-venv python3-pip
+    ```
+    
+    Using dnf (Fedora):
+    ```bash
+    sudo dnf install python3.11
+    ```
+    
+    Verify installation:
+    ```bash
+    python3.11 --version
+    ```
+  </Tab>
+  
+  <Tab title="Windows">
+    1. Download Python 3.11+ from [python.org](https://www.python.org/downloads/)
+    2. Run the installer
+    3. **Important:** Check "Add Python to PATH" during installation
+    4. Verify installation in PowerShell or Command Prompt:
+    ```bash
+    python --version
+    ```
+  </Tab>
+</Tabs>
+
+### Setting Up the Project
+
+<Steps>
+  <Step title="Create project directory">
+    ```bash
+    mkdir discord-exporter-bot
+    cd discord-exporter-bot
+    ```
+  </Step>
+
+  <Step title="Create and activate virtual environment (recommended)">
+    <Tabs>
+      <Tab title="macOS/Linux">
+        ```bash
+        python3 -m venv venv
+        source venv/bin/activate
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```bash
+        python -m venv venv
+        .\venv\Scripts\activate
+        ```
+      </Tab>
+    </Tabs>
+    
+    <Tip>
+      Using a virtual environment keeps your bot's dependencies isolated from other Python projects.
+    </Tip>
+  </Step>
+
+  <Step title="Add bot.py and requirements.txt">
+    Copy the `bot.py` file into your project directory.
+    
+    Create `requirements.txt` with the following dependencies:
+    
+    ```txt requirements.txt
+    discord.py==2.3.2
+    python-dotenv==1.0.0
+    anthropic==0.40.0
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    pip install -r requirements.txt
+    ```
+    
+    This installs:
+    - **discord.py** - Discord API wrapper for Python
+    - **python-dotenv** - Load environment variables from `.env` files
+    - **anthropic** - Anthropic Claude API client for AI digests
+  </Step>
+</Steps>
+
+## Environment Configuration
+
+### Creating Your .env File
+
+Create a `.env` file in your project directory. Use this template based on `.env.example`:
+
+```bash .env
+# Required
+DISCORD_TOKEN=your_discord_bot_token_here
+GUILD_ID=your_discord_server_id_here
+
+# Optional - AI Digest Features
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
+# Optional - Custom Output Path
+DOKPLOY_VOLUME_PATH=/path/to/obsidian/vault
+
+# Optional - GitHub Sync
+GITHUB_REPO_URL=https://github.com/username/repo.git
+GITHUB_TOKEN=your_github_personal_access_token
+```
+
+### Environment Variables Reference
+
+<ParamField path="DISCORD_TOKEN" type="string" required>
+  Your Discord bot token from the Developer Portal.
+  
+  **How to get it:** Bot tab → Reset Token → Copy
+</ParamField>
+
+<ParamField path="GUILD_ID" type="integer" required>
+  Your Discord server's ID.
+  
+  **How to get it:** Enable Developer Mode → Right-click server → Copy Server ID
+</ParamField>
+
+<ParamField path="ANTHROPIC_API_KEY" type="string">
+  Your Anthropic API key for Claude AI digests.
+  
+  **How to get it:** Sign up at [console.anthropic.com](https://console.anthropic.com/) and create an API key
+  
+  **Note:** The bot will run without this, but `!digest` command won't work.
+</ParamField>
+
+<ParamField path="DOKPLOY_VOLUME_PATH" type="string">
+  Custom path for digest output. Useful for saving directly to an Obsidian vault.
+  
+  **Default:** Saves to `./Daily Digests/` in the project directory
+  
+  **Example:** `/Users/yourname/Documents/Obsidian/TeamVault`
+</ParamField>
+
+<ParamField path="GITHUB_REPO_URL" type="string">
+  GitHub repository URL for auto-syncing digests.
+  
+  **Format:** `https://github.com/username/repository.git`
+  
+  **Requires:** `GITHUB_TOKEN` must also be set
+</ParamField>
+
+<ParamField path="GITHUB_TOKEN" type="string">
+  GitHub personal access token with `repo` scope.
+  
+  **How to get it:** GitHub Settings → Developer settings → Personal access tokens → Generate new token (classic) → Select `repo` scope
+  
+  **Note:** The bot will commit digests with author "Discord Bot `<bot@discord.local>`"
+</ParamField>
+
+### Getting an Anthropic API Key
+
+<Steps>
+  <Step title="Sign up for Anthropic">
+    Visit [console.anthropic.com](https://console.anthropic.com/) and create an account.
+  </Step>
+
+  <Step title="Add credits">
+    Navigate to billing and add credits to your account. Claude API usage is pay-as-you-go.
+    
+    <Tip>
+      Daily digests typically use 10-50K tokens depending on message volume. At current pricing, this costs $0.01-0.05 per digest.
+    </Tip>
+  </Step>
+
+  <Step title="Generate API key">
+    Go to API Keys section and click **Create Key**. Copy the key and add it to your `.env` file.
+  </Step>
+</Steps>
+
+## Docker Installation
+
+For production deployments, Docker provides a clean, isolated environment.
+
+### Dockerfile
+
+The bot includes a Dockerfile:
+
+```dockerfile Dockerfile
+FROM python:3.11-slim
+
+# Install git (required for GitHub sync)
+RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy bot code
+COPY bot.py .
+
+# Create directories
+RUN mkdir -p /app/exports /app/digests
+
+# Run the bot
+CMD ["python", "-u", "bot.py"]
+```
+
+### Building and Running
+
+<Steps>
+  <Step title="Build the Docker image">
+    ```bash
+    docker build -t discord-exporter-bot .
+    ```
+  </Step>
+
+  <Step title="Run the container">
+    ```bash
+    docker run -d \
+      --name discord-bot \
+      --env-file .env \
+      -v $(pwd)/exports:/app/exports \
+      -v $(pwd)/digests:/app/Daily\ Digests \
+      discord-exporter-bot
+    ```
+    
+    This command:
+    - Runs the container in detached mode (`-d`)
+    - Names the container `discord-bot`
+    - Loads environment variables from `.env`
+    - Mounts volumes for exports and digests (persists data outside container)
+  </Step>
+
+  <Step title="View logs">
+    ```bash
+    docker logs -f discord-bot
+    ```
+    
+    Press `Ctrl+C` to stop following logs.
+  </Step>
+
+  <Step title="Stop the bot">
+    ```bash
+    docker stop discord-bot
+    ```
+  </Step>
+
+  <Step title="Restart the bot">
+    ```bash
+    docker start discord-bot
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Make sure your `.env` file is in the same directory when running Docker commands, and never include it in your Docker image.
+</Warning>
+
+### Docker Compose (Optional)
+
+For easier management, create a `docker-compose.yml`:
+
+```yaml docker-compose.yml
+version: '3.8'
+
+services:
+  discord-bot:
+    build: .
+    container_name: discord-exporter-bot
+    env_file:
+      - .env
+    volumes:
+      - ./exports:/app/exports
+      - ./digests:/app/Daily Digests
+    restart: unless-stopped
+```
+
+Then run:
+
+```bash
+# Start
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop
+docker-compose down
+```
+
+## Verification Steps
+
+After installation, verify everything is working:
+
+<Steps>
+  <Step title="Check bot connection">
+    Run the bot and look for these log messages:
+    
+    ```
+    INFO - BotName#1234 has connected to Discord!
+    INFO - Bot is in 1 guild(s)
+    INFO - Connected to: Your Server Name
+    INFO - Text channels: 5
+    INFO - Daily digest task started
+    ```
+    
+    <Tip>
+      If you don't see these messages, check that your `DISCORD_TOKEN` and `GUILD_ID` are correct in `.env`.
+    </Tip>
+  </Step>
+
+  <Step title="Test export command">
+    In a Discord channel, type:
+    ```
+    !export 1
+    ```
+    
+    Expected response:
+    ```
+    Starting export of last 1 hours...
+    ✅ Export complete!
+    • X messages
+    • Y channels
+    • Saved to `exports/discord_export_YYYYMMDD_HHMMSS_ET.json`
+    ```
+    
+    Check that the JSON file was created in the `exports/` directory.
+  </Step>
+
+  <Step title="Test digest command (if using Claude)">
+    In a Discord channel, type:
+    ```
+    !digest 1
+    ```
+    
+    Expected response:
+    ```
+    🤖 Generating digest for last 1 hours...
+    ✅ Daily Digest Generated
+    [Preview of digest content]
+    📁 Full digest: `Daily Digests/YYYY-MM-DD - Team Digest.md`
+    ```
+    
+    Check that the Markdown file was created in the `Daily Digests/` directory (or your custom `DOKPLOY_VOLUME_PATH`).
+  </Step>
+
+  <Step title="Verify GitHub sync (if configured)">
+    If you set up GitHub sync, after running `!digest`, check your GitHub repository to see if the commit was pushed:
+    
+    1. Go to your GitHub repository
+    2. Look for a commit with message "Daily digest for YYYY-MM-DD"
+    3. Verify the digest file is in the repository
+    
+    Check bot logs for:
+    ```
+    INFO - Successfully pushed [filename] to GitHub
+    ```
+  </Step>
+
+  <Step title="Wait for scheduled digest (optional)">
+    The bot automatically runs a digest at midnight ET. Check logs the next day:
+    
+    ```
+    INFO - Running scheduled daily digest
+    INFO - ✅ Daily digest completed successfully
+    ```
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Bot doesn't connect to Discord">
+    **Symptoms:** No log messages, or "Invalid token" error
+    
+    **Solutions:**
+    - Verify your `DISCORD_TOKEN` is correct in `.env`
+    - Make sure you copied the token immediately after generating it (they're only shown once)
+    - Reset the token in Discord Developer Portal if needed
+    - Check that `.env` file is in the same directory as `bot.py`
+  </Accordion>
+  
+  <Accordion title="Bot connects but doesn't respond to commands">
+    **Symptoms:** Bot is online, but `!export` and `!digest` do nothing
+    
+    **Solutions:**
+    - Verify **Message Content Intent** is enabled in Discord Developer Portal
+    - Make sure the bot has permissions to read and send messages in the channel
+    - Check that you're using the correct command prefix (`!`)
+    - Look for permission errors in the logs
+  </Accordion>
+  
+  <Accordion title="Export works but digest fails">
+    **Symptoms:** `!export` succeeds but `!digest` returns an error
+    
+    **Solutions:**
+    - Verify `ANTHROPIC_API_KEY` is set in `.env`
+    - Check that your Anthropic account has available credits
+    - Test your API key with a simple curl request
+    - Look for Claude API errors in the logs
+  </Accordion>
+  
+  <Accordion title="GitHub sync not working">
+    **Symptoms:** Digest generates but doesn't appear in GitHub
+    
+    **Solutions:**
+    - Verify both `GITHUB_REPO_URL` and `GITHUB_TOKEN` are set
+    - Check that your token has `repo` scope
+    - Ensure the repository exists and you have push access
+    - Look for git errors in the logs
+    - Make sure `git` is installed (required for GitHub sync)
+  </Accordion>
+  
+  <Accordion title="Missing message content or mentions show as IDs">
+    **Symptoms:** Export JSON shows empty content or unresolved mentions like `<@123456>`
+    
+    **Solutions:**
+    - Enable **Message Content Intent** in Discord Developer Portal (required)
+    - Enable **Server Members Intent** for proper member name resolution
+    - Restart the bot after enabling intents
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="Configuration" icon="gear" href="/configuration/environment-variables">
+    Learn about environment variables and configuration options
+  </Card>
+  <Card title="Commands" icon="terminal" href="/commands/export">
+    Explore available commands and features
+  </Card>
+  <Card title="GitHub Integration" icon="github" href="/configuration/github-integration">
+    Set up GitHub sync and Obsidian integration
+  </Card>
+  <Card title="Usage Guide" icon="book" href="/usage">
+    Learn all commands and features
+  </Card>
+  <Card title="Integration" icon="plug" href="/integration">
+    Connect with Obsidian and workflows
+  </Card>
+</CardGroup>

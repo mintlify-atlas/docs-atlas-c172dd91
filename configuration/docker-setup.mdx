@@ -1,0 +1,507 @@
+---
+title: Docker Setup
+description: Deploy the Discord Exporter Bot using Docker with volume mounts and environment variables
+---
+
+The Discord Exporter Bot includes a production-ready Dockerfile for containerized deployment. This guide covers building, running, and configuring the bot with Docker.
+
+## Dockerfile Overview
+
+The bot uses a lightweight Python 3.11 slim image with Git support for GitHub integration:
+
+```dockerfile Dockerfile
+FROM python:3.11-slim
+
+# Install git (required for GitHub sync)
+RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy bot code
+COPY bot.py .
+
+# Create directories
+RUN mkdir -p /app/exports /app/digests
+
+# Run the bot
+CMD ["python", "-u", "bot.py"]
+```
+
+**Key Features:**
+- Based on `python:3.11-slim` for minimal image size
+- Includes `git` for GitHub digest synchronization
+- Creates `/app/exports` and `/app/digests` directories
+- Uses unbuffered Python output (`-u`) for real-time logs
+- No entrypoint script - runs bot.py directly
+
+## Building the Image
+
+<Steps>
+  <Step title="Prepare your workspace">
+    Ensure you have all required files:
+    ```bash
+    .
+    ├── bot.py
+    ├── requirements.txt
+    ├── Dockerfile
+    └── .env
+    ```
+  </Step>
+
+  <Step title="Build the image">
+    ```bash
+    docker build -t discord-exporter-bot .
+    ```
+
+    **Build output:**
+    ```
+    [+] Building 45.2s (11/11) FINISHED
+    => [1/6] FROM python:3.11-slim
+    => [2/6] RUN apt-get update && apt-get install -y git
+    => [3/6] WORKDIR /app
+    => [4/6] COPY requirements.txt .
+    => [5/6] RUN pip install --no-cache-dir -r requirements.txt
+    => [6/6] COPY bot.py .
+    => exporting to image
+    ```
+  </Step>
+
+  <Step title="Verify the image">
+    ```bash
+    docker images | grep discord-exporter-bot
+    ```
+
+    Expected output:
+    ```
+    discord-exporter-bot   latest   abc123def456   2 minutes ago   245MB
+    ```
+  </Step>
+</Steps>
+
+## Running the Container
+
+### Basic Usage
+
+Minimal setup for message exports only:
+
+```bash
+docker run -d \
+  --name discord-bot \
+  --env-file .env \
+  discord-exporter-bot
+```
+
+### With Volume Mounts
+
+Recommended for persistent storage of exports and digests:
+
+```bash
+docker run -d \
+  --name discord-bot \
+  --env-file .env \
+  -v $(pwd)/exports:/app/exports \
+  -v $(pwd)/digests:/app/digests \
+  discord-exporter-bot
+```
+
+**Volume Mapping:**
+- `/app/exports` → Local JSON export files
+- `/app/digests` → Local Markdown digest files
+
+### Full Production Setup
+
+With all features enabled and persistent volumes:
+
+```bash
+docker run -d \
+  --name discord-bot \
+  --restart unless-stopped \
+  --env-file .env \
+  -v $(pwd)/exports:/app/exports \
+  -v $(pwd)/digests:/app/digests \
+  -v $(pwd)/data:/app/data \
+  discord-exporter-bot
+```
+
+**Additional options:**
+- `--restart unless-stopped` → Auto-restart on failure
+- `-v $(pwd)/data:/app/data` → For `DOKPLOY_VOLUME_PATH=/app/data`
+
+## Docker Compose
+
+For easier management and configuration:
+
+<CodeGroup>
+```yaml docker-compose.yml (Basic)
+version: '3.8'
+
+services:
+  discord-bot:
+    build: .
+    container_name: discord-exporter-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./exports:/app/exports
+      - ./digests:/app/digests
+```
+
+```yaml docker-compose.yml (Full Featured)
+version: '3.8'
+
+services:
+  discord-bot:
+    build: .
+    image: discord-exporter-bot:latest
+    container_name: discord-exporter-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - DOKPLOY_VOLUME_PATH=/app/data
+    volumes:
+      - ./exports:/app/exports
+      - ./digests:/app/digests
+      - ./data:/app/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+```
+
+```yaml docker-compose.yml (Development)
+version: '3.8'
+
+services:
+  discord-bot:
+    build: .
+    container_name: discord-exporter-bot-dev
+    restart: "no"
+    env_file:
+      - .env.development
+    volumes:
+      - ./bot.py:/app/bot.py  # Hot reload source
+      - ./exports:/app/exports
+      - ./digests:/app/digests
+    command: python -u bot.py
+```
+</CodeGroup>
+
+**Usage:**
+
+<Steps>
+  <Step title="Start the bot">
+    ```bash
+    docker-compose up -d
+    ```
+  </Step>
+
+  <Step title="View logs">
+    ```bash
+    docker-compose logs -f discord-bot
+    ```
+  </Step>
+
+  <Step title="Stop the bot">
+    ```bash
+    docker-compose down
+    ```
+  </Step>
+
+  <Step title="Rebuild after changes">
+    ```bash
+    docker-compose up -d --build
+    ```
+  </Step>
+</Steps>
+
+## Environment Variables in Docker
+
+You can pass environment variables to the container in multiple ways:
+
+### Method 1: Using .env file (Recommended)
+
+```bash
+docker run -d --env-file .env discord-exporter-bot
+```
+
+Your `.env` file:
+```bash
+DISCORD_TOKEN=MTIzNDU2Nzg5MDEyMzQ1Njc4OQ.GhIjKl.xxx
+GUILD_ID=123456789012345678
+ANTHROPIC_API_KEY=sk-ant-api03-xxx
+DOKPLOY_VOLUME_PATH=/app/data
+GITHUB_REPO_URL=https://github.com/user/repo.git
+GITHUB_TOKEN=ghp_xxx
+```
+
+### Method 2: Individual -e flags
+
+```bash
+docker run -d \
+  -e DISCORD_TOKEN="MTIzNDU2Nzg5MDEyMzQ1Njc4OQ.GhIjKl.xxx" \
+  -e GUILD_ID="123456789012345678" \
+  -e ANTHROPIC_API_KEY="sk-ant-api03-xxx" \
+  discord-exporter-bot
+```
+
+### Method 3: Docker Compose with env_file
+
+```yaml
+services:
+  discord-bot:
+    env_file:
+      - .env
+    environment:
+      - DOKPLOY_VOLUME_PATH=/app/data
+```
+
+## Volume Mounting Explained
+
+The bot creates files in specific directories that you'll want to persist:
+
+### Exports Directory (`/app/exports`)
+
+**Created by:** `!export` command and `perform_export()` function (bot.py:238)
+
+**File format:** `discord_export_YYYYMMDD_HHMMSS_ET.json`
+
+**Example:**
+```json
+{
+  "guild_name": "My Team Server",
+  "export_time_eastern": "2026-03-04T15:30:00-05:00",
+  "time_range_hours": 24,
+  "channels": {
+    "general": {
+      "channel_id": "123456789",
+      "messages": [...]
+    }
+  }
+}
+```
+
+**Docker mount:**
+```bash
+-v $(pwd)/exports:/app/exports
+```
+
+### Digests Directory (`/app/digests`)
+
+**Created by:** `!digest` command and scheduled task (bot.py:379-399)
+
+**File format:** `YYYY-MM-DD - Team Digest.md`
+
+**Example:**
+```markdown
+---
+date: 2026-03-04
+type: daily-digest
+tags: [team, standup, daily]
+---
+
+# Team Digest - 2026-03-04
+
+**📊 Activity Summary**
+- 42 messages across 3 channels
+- 5 active team members
+```
+
+**Docker mount:**
+```bash
+-v $(pwd)/digests:/app/digests
+```
+
+### Data Volume (Optional)
+
+For `DOKPLOY_VOLUME_PATH` or custom persistent storage:
+
+```bash
+-v $(pwd)/data:/app/data
+```
+
+Set in your `.env`:
+```bash
+DOKPLOY_VOLUME_PATH=/app/data
+```
+
+The bot will save digests to `/app/data/Daily Digests/` (bot.py:334-338).
+
+## Container Management
+
+### View Logs
+
+```bash
+# Real-time logs
+docker logs -f discord-bot
+
+# Last 100 lines
+docker logs --tail 100 discord-bot
+
+# Logs since 1 hour ago
+docker logs --since 1h discord-bot
+```
+
+**Expected startup logs:**
+```
+2026-03-04 15:30:00 - INFO - Bot has connected to Discord!
+2026-03-04 15:30:00 - INFO - Bot is in 1 guild(s)
+2026-03-04 15:30:00 - INFO - Connected to: My Team Server
+2026-03-04 15:30:00 - INFO - Text channels: 5
+2026-03-04 15:30:00 - INFO - Daily digest task started
+2026-03-04 15:30:00 - INFO - ⏰ Waiting 8.5 hours until first digest at 0:00am ET
+```
+
+### Restart Container
+
+```bash
+docker restart discord-bot
+```
+
+### Stop and Remove
+
+```bash
+docker stop discord-bot
+docker rm discord-bot
+```
+
+### Access Container Shell
+
+```bash
+docker exec -it discord-bot /bin/bash
+```
+
+Useful for debugging:
+```bash
+# Check if exports exist
+ls -lh /app/exports/
+
+# Check digest files
+ls -lh /app/digests/
+
+# Verify git repo (if GitHub sync enabled)
+cd /app/data/Daily\ Digests && git status
+```
+
+## Troubleshooting
+
+### Bot crashes on startup
+
+**Check environment variables:**
+```bash
+docker run --rm --env-file .env discord-exporter-bot python -c "import os; print('DISCORD_TOKEN:', os.getenv('DISCORD_TOKEN')[:20] if os.getenv('DISCORD_TOKEN') else 'NOT SET')"
+```
+
+### Volumes not persisting
+
+**Verify mounts:**
+```bash
+docker inspect discord-bot | grep -A 10 Mounts
+```
+
+**Expected output:**
+```json
+"Mounts": [
+    {
+        "Type": "bind",
+        "Source": "/home/user/discord-bot/exports",
+        "Destination": "/app/exports",
+        "Mode": "",
+        "RW": true
+    }
+]
+```
+
+### GitHub sync fails
+
+**Check git installation:**
+```bash
+docker exec discord-bot git --version
+```
+
+**Check git configuration:**
+```bash
+docker exec discord-bot git config --list
+```
+
+### Permission issues
+
+**Fix volume permissions:**
+```bash
+# On host
+sudo chown -R $(id -u):$(id -g) ./exports ./digests ./data
+
+# Or run container as specific user
+docker run -d --user $(id -u):$(id -g) --env-file .env discord-exporter-bot
+```
+
+## Health Checks
+
+Add a health check to your Docker setup:
+
+```yaml docker-compose.yml
+services:
+  discord-bot:
+    build: .
+    healthcheck:
+      test: ["CMD-SHELL", "ps aux | grep 'python.*bot.py' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+```
+
+Or in `docker run`:
+```bash
+docker run -d \
+  --health-cmd="ps aux | grep 'python.*bot.py' || exit 1" \
+  --health-interval=30s \
+  --health-timeout=10s \
+  --health-retries=3 \
+  --env-file .env \
+  discord-exporter-bot
+```
+
+## Production Recommendations
+
+<AccordionGroup>
+  <Accordion title="Use volume mounts for all persistent data">
+    Always mount `/app/exports` and `/app/digests` to prevent data loss during container restarts or updates.
+  </Accordion>
+
+  <Accordion title="Set restart policy">
+    Use `--restart unless-stopped` to ensure the bot automatically recovers from crashes or server reboots.
+  </Accordion>
+
+  <Accordion title="Configure logging">
+    Use Docker's logging drivers to prevent logs from consuming disk space:
+    ```yaml
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ```
+  </Accordion>
+
+  <Accordion title="Secure your secrets">
+    Never commit `.env` files to version control. Use Docker secrets for production:
+    ```bash
+    echo "MTIzNDU2..." | docker secret create discord_token -
+    ```
+  </Accordion>
+
+  <Accordion title="Monitor resource usage">
+    Check container stats:
+    ```bash
+    docker stats discord-bot
+    ```
+  </Accordion>
+</AccordionGroup>

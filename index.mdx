@@ -1,97 +1,216 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Discord Exporter Bot Documentation
+description: Export Discord messages and generate AI-powered daily digests using Claude
+mode: custom
 ---
 
-## Setting up
+<div className="relative overflow-hidden dark:bg-[#0f1117] bg-white">
+  <div className="py-20 px-6 sm:px-8 lg:px-12">
+    <div className="max-w-7xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="lg:col-span-7">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold dark:text-white text-gray-900 mb-6">
+            Discord Exporter Bot
+          </h1>
+          <p className="text-lg sm:text-xl dark:text-gray-300 text-gray-600 mb-8 max-w-2xl">
+            Export Discord server messages and generate AI-powered daily digests using Claude. Keep your team aligned with automated summaries, Obsidian integration, and GitHub sync.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <a
+              href="/quickstart"
+              className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-[#5865F2] rounded-lg hover:bg-[#4752C4] transition-colors no-underline"
+            >
+              Get Started
+            </a>
+            <a
+              href="/commands/export"
+              className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold dark:text-white text-gray-900 border-2 dark:border-gray-700 border-gray-300 dark:bg-white/5 bg-gray-50 rounded-lg dark:hover:border-[#5865F2] hover:border-[#5865F2] transition-colors no-underline"
+            >
+              Explore Commands
+            </a>
+          </div>
+        </div>
+        <div className="lg:col-span-5 hidden lg:block">
+          <div className="dark:bg-[#1a1d27] bg-gray-50 rounded-2xl p-8 dark:border dark:border-[#27272a] border border-gray-200">
+            <div className="space-y-4">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0 w-8 h-8 dark:bg-[#5865F2]/20 bg-[#5865F2]/10 rounded-lg flex items-center justify-center">
+                  <span className="text-[#5865F2] text-lg">📊</span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold dark:text-white text-gray-900">Message Export</h3>
+                  <p className="text-sm dark:text-gray-400 text-gray-600">Export all messages with metadata</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0 w-8 h-8 dark:bg-[#5865F2]/20 bg-[#5865F2]/10 rounded-lg flex items-center justify-center">
+                  <span className="text-[#5865F2] text-lg">🤖</span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold dark:text-white text-gray-900">AI Digests</h3>
+                  <p className="text-sm dark:text-gray-400 text-gray-600">Claude-powered summaries</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0 w-8 h-8 dark:bg-[#5865F2]/20 bg-[#5865F2]/10 rounded-lg flex items-center justify-center">
+                  <span className="text-[#5865F2] text-lg">📝</span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold dark:text-white text-gray-900">Obsidian Ready</h3>
+                  <p className="text-sm dark:text-gray-400 text-gray-600">Markdown with frontmatter</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0 w-8 h-8 dark:bg-[#5865F2]/20 bg-[#5865F2]/10 rounded-lg flex items-center justify-center">
+                  <span className="text-[#5865F2] text-lg">⚡</span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold dark:text-white text-gray-900">Auto-Scheduled</h3>
+                  <p className="text-sm dark:text-gray-400 text-gray-600">Daily digest automation</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="text-center mb-12">
+    <h2 className="text-3xl font-bold dark:text-white text-gray-900 mb-4">
+      Get started in minutes
+    </h2>
+    <p className="text-lg dark:text-gray-400 text-gray-600">
+      From installation to your first digest in three simple steps
+    </p>
+  </div>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+  <Steps>
+    <Step title="Install and configure">
+      Clone the repository and set up your environment variables:
 
-## Make it yours
+      ```bash
+      git clone https://github.com/trustlessmatt/discord-exporter-bot.git
+      cd discord-exporter-bot
+      cp .env.example .env
+      ```
 
-Design a docs site that looks great and empowers your users.
+      Add your Discord bot token and server ID to `.env`:
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+      ```bash
+      DISCORD_TOKEN=your_bot_token_here
+      GUILD_ID=your_server_id_here
+      ANTHROPIC_API_KEY=your_anthropic_key_here
+      ```
+    </Step>
 
-## Create beautiful pages
+    <Step title="Run the bot">
+      Start the bot using Python or Docker:
 
-Everything you need to create world-class documentation.
+      ```bash Python
+      pip install -r requirements.txt
+      python bot.py
+      ```
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+      ```bash Docker
+      docker build -t discord-exporter .
+      docker run -d --env-file .env discord-exporter
+      ```
 
-## Need inspiration?
+      The bot will connect to your Discord server and start listening for commands.
+    </Step>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    <Step title="Generate your first digest">
+      In any channel where the bot has access, run:
+
+      ```
+      !digest 24
+      ```
+
+      The bot will export the last 24 hours of messages, analyze them with Claude, and generate a structured team digest with individual updates, blockers, and action items.
+
+      <Note>
+        The digest will be saved as Obsidian-formatted markdown with YAML frontmatter, making it perfect for knowledge management workflows.
+      </Note>
+    </Step>
+  </Steps>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="mb-8">
+    <h2 className="text-3xl font-bold dark:text-white text-gray-900 mb-4">
+      Core features
+    </h2>
+    <p className="text-lg dark:text-gray-400 text-gray-600">
+      Everything you need to capture and analyze Discord conversations
+    </p>
+  </div>
+
+  <CardGroup cols={2}>
+    <Card title="Message Export" icon="download" href="/features/message-export">
+      Export all Discord messages with timestamps, reactions, attachments, and metadata in clean JSON format
+    </Card>
+    <Card title="AI-Powered Digests" icon="brain" href="/features/ai-digests">
+      Generate intelligent summaries using Claude that extract updates, blockers, and action items
+    </Card>
+    <Card title="Obsidian Integration" icon="note-sticky" href="/features/obsidian-integration">
+      Output markdown files with YAML frontmatter, daily note links, and rich metadata
+    </Card>
+    <Card title="Timezone Handling" icon="clock" href="/features/timezone-handling">
+      Automatic DST handling with Eastern Time timestamps for consistent date formatting
+    </Card>
+    <Card title="GitHub Sync" icon="github" href="/configuration/github-integration">
+      Automatically commit and push digests to a GitHub repository for version control
+    </Card>
+    <Card title="Scheduled Tasks" icon="calendar" href="/commands/scheduled-tasks">
+      Configure automatic daily digest generation at your preferred time
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="mb-8">
+    <h2 className="text-3xl font-bold dark:text-white text-gray-900 mb-4">
+      Explore by topic
+    </h2>
+    <p className="text-lg dark:text-gray-400 text-gray-600">
+      Jump into the documentation for your use case
+    </p>
+  </div>
+
+  <CardGroup cols={2}>
+    <Card title="Quick Start" icon="rocket" href="/quickstart">
+      Get the bot running in under 5 minutes
+    </Card>
+    <Card title="Environment Variables" icon="gear" href="/configuration/environment-variables">
+      Configure Discord tokens, API keys, and GitHub integration
+    </Card>
+    <Card title="Docker Setup" icon="docker" href="/configuration/docker-setup">
+      Deploy with Docker and manage volumes for persistent storage
+    </Card>
+    <Card title="Command Reference" icon="terminal" href="/commands/export">
+      Learn all available bot commands and their options
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-20 mb-16 max-w-5xl mx-auto px-6">
+  <div className="dark:bg-gradient-to-r dark:from-[#5865F2]/10 dark:to-[#4752C4]/10 bg-gradient-to-r from-[#5865F2]/5 to-[#4752C4]/5 rounded-2xl p-8 sm:p-12 border dark:border-[#5865F2]/20 border-[#5865F2]/10">
+    <div className="max-w-3xl">
+      <h2 className="text-3xl font-bold dark:text-white text-gray-900 mb-4">
+        Ready to start exporting?
+      </h2>
+      <p className="text-lg dark:text-gray-300 text-gray-600 mb-6">
+        Set up the Discord Exporter Bot and start generating daily digests in minutes. All you need is a Discord bot token and an Anthropic API key.
+      </p>
+      <a
+        href="/installation"
+        className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-[#5865F2] rounded-lg hover:bg-[#4752C4] transition-colors no-underline"
+      >
+        View Installation Guide
+      </a>
+    </div>
+  </div>
+</div>
