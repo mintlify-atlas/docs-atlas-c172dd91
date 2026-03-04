@@ -25,7 +25,7 @@ async def daily_digest_task():
         logger.error(f"Daily digest failed: {result.get('error', 'Unknown error')}")
 ```
 
-See [bot.py:659-669](/home/daytona/workspace/source/bot.py#L659-L669).
+See [bot.py:659-669](https://github.com/trustlessmatt/discord-exporter-bot/blob/main/bot.py#L659-L669).
 
 ## Default Schedule
 
@@ -60,7 +60,7 @@ async def on_ready():
         logger.info("Daily digest task started")
 ```
 
-See [bot.py:594-608](/home/daytona/workspace/source/bot.py#L594-L608).
+See [bot.py:594-608](https://github.com/trustlessmatt/discord-exporter-bot/blob/main/bot.py#L594-L608).
 
 ### 2. Initial Wait Period
 
@@ -83,7 +83,7 @@ async def before_daily_digest():
     await asyncio.sleep(wait_seconds)
 ```
 
-See [bot.py:672-685](/home/daytona/workspace/source/bot.py#L672-L685).
+See [bot.py:672-685](https://github.com/trustlessmatt/discord-exporter-bot/blob/main/bot.py#L672-L685).
 
 <Tabs>
   <Tab title="Example: Bot starts at 3 PM">
@@ -285,7 +285,7 @@ class Config:
     eastern_tz: ZoneInfo = ...           # Timezone (handles DST)
 ```
 
-See [bot.py:21-39](/home/daytona/workspace/source/bot.py#L21-L39) for full configuration.
+See [bot.py:21-39](https://github.com/trustlessmatt/discord-exporter-bot/blob/main/bot.py#L21-L39) for full configuration.
 
 ## Advanced: Custom Task Intervals
 
